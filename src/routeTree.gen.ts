@@ -13,6 +13,7 @@ import { Route as PatientRouteImport } from './routes/patient'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as AppRouteImport } from './routes/app'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as PatientIndexRouteImport } from './routes/patient.index'
 import { Route as AppIndexRouteImport } from './routes/app.index'
 import { Route as AppDashboardRouteImport } from './routes/app.dashboard'
 import { Route as AppPatientsIndexRouteImport } from './routes/app.patients.index'
@@ -38,6 +39,11 @@ const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
+} as any)
+const PatientIndexRoute = PatientIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => PatientRoute,
 } as any)
 const AppIndexRoute = AppIndexRouteImport.update({
   id: '/',
@@ -70,9 +76,10 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/app': typeof AppRouteWithChildren
   '/login': typeof LoginRoute
-  '/patient': typeof PatientRoute
+  '/patient': typeof PatientRouteWithChildren
   '/app/dashboard': typeof AppDashboardRoute
   '/app/': typeof AppIndexRoute
+  '/patient/': typeof PatientIndexRoute
   '/app/patients/$id': typeof AppPatientsIdRoute
   '/app/patients/': typeof AppPatientsIndexRoute
   '/api/public/hooks/missed-appointments': typeof ApiPublicHooksMissedAppointmentsRoute
@@ -80,9 +87,9 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
-  '/patient': typeof PatientRoute
   '/app/dashboard': typeof AppDashboardRoute
   '/app': typeof AppIndexRoute
+  '/patient': typeof PatientIndexRoute
   '/app/patients/$id': typeof AppPatientsIdRoute
   '/app/patients': typeof AppPatientsIndexRoute
   '/api/public/hooks/missed-appointments': typeof ApiPublicHooksMissedAppointmentsRoute
@@ -92,9 +99,10 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/app': typeof AppRouteWithChildren
   '/login': typeof LoginRoute
-  '/patient': typeof PatientRoute
+  '/patient': typeof PatientRouteWithChildren
   '/app/dashboard': typeof AppDashboardRoute
   '/app/': typeof AppIndexRoute
+  '/patient/': typeof PatientIndexRoute
   '/app/patients/$id': typeof AppPatientsIdRoute
   '/app/patients/': typeof AppPatientsIndexRoute
   '/api/public/hooks/missed-appointments': typeof ApiPublicHooksMissedAppointmentsRoute
@@ -108,6 +116,7 @@ export interface FileRouteTypes {
     | '/patient'
     | '/app/dashboard'
     | '/app/'
+    | '/patient/'
     | '/app/patients/$id'
     | '/app/patients/'
     | '/api/public/hooks/missed-appointments'
@@ -115,9 +124,9 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/login'
-    | '/patient'
     | '/app/dashboard'
     | '/app'
+    | '/patient'
     | '/app/patients/$id'
     | '/app/patients'
     | '/api/public/hooks/missed-appointments'
@@ -129,6 +138,7 @@ export interface FileRouteTypes {
     | '/patient'
     | '/app/dashboard'
     | '/app/'
+    | '/patient/'
     | '/app/patients/$id'
     | '/app/patients/'
     | '/api/public/hooks/missed-appointments'
@@ -138,7 +148,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AppRoute: typeof AppRouteWithChildren
   LoginRoute: typeof LoginRoute
-  PatientRoute: typeof PatientRoute
+  PatientRoute: typeof PatientRouteWithChildren
   ApiPublicHooksMissedAppointmentsRoute: typeof ApiPublicHooksMissedAppointmentsRoute
 }
 
@@ -171,6 +181,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/patient/': {
+      id: '/patient/'
+      path: '/'
+      fullPath: '/patient/'
+      preLoaderRoute: typeof PatientIndexRouteImport
+      parentRoute: typeof PatientRoute
     }
     '/app/': {
       id: '/app/'
@@ -226,11 +243,22 @@ const AppRouteChildren: AppRouteChildren = {
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 
+interface PatientRouteChildren {
+  PatientIndexRoute: typeof PatientIndexRoute
+}
+
+const PatientRouteChildren: PatientRouteChildren = {
+  PatientIndexRoute: PatientIndexRoute,
+}
+
+const PatientRouteWithChildren =
+  PatientRoute._addFileChildren(PatientRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AppRoute: AppRouteWithChildren,
   LoginRoute: LoginRoute,
-  PatientRoute: PatientRoute,
+  PatientRoute: PatientRouteWithChildren,
   ApiPublicHooksMissedAppointmentsRoute: ApiPublicHooksMissedAppointmentsRoute,
 }
 export const routeTree = rootRouteImport
