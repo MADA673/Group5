@@ -20,6 +20,7 @@ export const Route = createFileRoute("/app/patients/$id")({
 interface Patient {
   id: string; name: string; phone: string | null; village: string | null;
   district: string | null; trimester: number | null; dob: string | null;
+  user_id: string | null; condition: "normal" | "monitor" | "critical";
 }
 
 function PatientProfile() {
