@@ -150,8 +150,33 @@ export type Database = {
         }
         Relationships: []
       }
+      health_tips: {
+        Row: {
+          body: string
+          created_at: string
+          id: string
+          stage: string
+          title: string
+        }
+        Insert: {
+          body: string
+          created_at?: string
+          id?: string
+          stage: string
+          title: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          id?: string
+          stage?: string
+          title?: string
+        }
+        Relationships: []
+      }
       patients: {
         Row: {
+          condition: string
           created_at: string
           created_by: string | null
           district: string | null
@@ -161,9 +186,11 @@ export type Database = {
           name: string
           phone: string | null
           trimester: number | null
+          user_id: string | null
           village: string | null
         }
         Insert: {
+          condition?: string
           created_at?: string
           created_by?: string | null
           district?: string | null
@@ -173,9 +200,11 @@ export type Database = {
           name: string
           phone?: string | null
           trimester?: number | null
+          user_id?: string | null
           village?: string | null
         }
         Update: {
+          condition?: string
           created_at?: string
           created_by?: string | null
           district?: string | null
@@ -185,6 +214,7 @@ export type Database = {
           name?: string
           phone?: string | null
           trimester?: number | null
+          user_id?: string | null
           village?: string | null
         }
         Relationships: [
@@ -352,6 +382,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      is_patient_of: { Args: { _patient_id: string }; Returns: boolean }
       is_staff: { Args: { _user_id: string }; Returns: boolean }
     }
     Enums: {
