@@ -68,6 +68,8 @@ function PatientProfile() {
 
       <AccountConditionPanel patient={patient} onSaved={load} />
 
+      <AccountConditionPanel patient={patient} onSaved={load} />
+
       <Tabs defaultValue="anc" className="mt-8">
         <TabsList>
           <TabsTrigger value="anc">ANC ({anc.length})</TabsTrigger>
