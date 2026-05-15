@@ -66,6 +66,7 @@ function PatientProfile() {
         </div>
       </div>
 
+      <AccountConditionPanel patient={patient} onSaved={load} />
 
       <Tabs defaultValue="anc" className="mt-8">
         <TabsList>
