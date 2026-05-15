@@ -16,7 +16,8 @@ function AppShell() {
 
   useEffect(() => {
     if (!loading && !user) navigate({ to: "/login" });
-  }, [user, loading, navigate]);
+    if (!loading && user && role === "patient") navigate({ to: "/patient" });
+  }, [user, role, loading, navigate]);
 
   if (loading || !user) {
     return <div className="min-h-screen flex items-center justify-center text-muted-foreground">Loading…</div>;
