@@ -298,3 +298,54 @@ function ReferralForm({ patientId, facilities, onSaved }: { patientId: string; f
     </Dialog>
   );
 }
+
+function AccountConditionPanel({ patient, onSaved }: { patient: Patient; onSaved: () => void }) {
+  const [linkedUserId, setLinkedUserId] = useState(patient.user_id ?? "");
+  const [condition, setCondition] = useState<Patient["condition"]>(patient.condition);
+  const [saving, setSaving] = useState(false);
+
+  async function save() {
+    setSaving(true);
+    const update: { user_id: string | null; condition: Patient["condition"] } = {
+      user_id: linkedUserId.trim() || null,
+      condition,
+    };
+    const { error } = await supabase.from("patients").update(update).eq("id", patient.id);
+    setSaving(false);
+    if (error) return toast.error(error.message);
+    toast.success("Account & condition updated");
+    onSaved();
+  }
+
+  return (
+    <Card className="p-4 mt-6">
+      <div className="grid md:grid-cols-3 gap-4 items-end">
+        <div className="md:col-span-2">
+          <Label>Mother's account user ID (optional)</Label>
+          <Input
+            placeholder="Paste her auth user ID after she signs up"
+            value={linkedUserId}
+            onChange={(e) => setLinkedUserId(e.target.value)}
+          />
+          <p className="text-xs text-muted-foreground mt-1">
+            Ask the mother to create an "Expectant mother" account, then paste her user ID here so she can see her records.
+          </p>
+        </div>
+        <div>
+          <Label>Condition</Label>
+          <Select value={condition} onValueChange={(v) => setCondition(v as Patient["condition"])}>
+            <SelectTrigger><SelectValue /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="normal">Normal</SelectItem>
+              <SelectItem value="monitor">Monitor</SelectItem>
+              <SelectItem value="critical">Critical</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+      </div>
+      <div className="mt-3 flex justify-end">
+        <Button size="sm" onClick={save} disabled={saving}>{saving ? "Saving…" : "Save"}</Button>
+      </div>
+    </Card>
+  );
+}
