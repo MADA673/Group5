@@ -70,13 +70,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     localStorage.setItem("mcj_login_at", String(Date.now()));
   }
 
-  async function signUp(email: string, password: string, fullName: string) {
+  async function signUp(email: string, password: string, fullName: string, role: AppRole = "nurse") {
     const { error } = await supabase.auth.signUp({
       email,
       password,
       options: {
         emailRedirectTo: `${window.location.origin}/app`,
-        data: { full_name: fullName },
+        data: { full_name: fullName, role },
       },
     });
     if (error) throw error;
