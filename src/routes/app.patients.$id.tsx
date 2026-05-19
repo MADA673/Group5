@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState, useCallback } from "react";
+import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -12,6 +13,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { toast } from "sonner";
 import { ArrowLeft, Plus } from "lucide-react";
 import { sendSms } from "@/lib/sms";
+import { useAuth } from "@/lib/auth";
+import { createPatientAccount, resetPatientPassword } from "@/lib/patient-accounts.functions";
 
 export const Route = createFileRoute("/app/patients/$id")({
   component: PatientProfile,
