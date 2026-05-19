@@ -303,52 +303,116 @@ function ReferralForm({ patientId, facilities, onSaved }: { patientId: string; f
 }
 
 function AccountConditionPanel({ patient, onSaved }: { patient: Patient; onSaved: () => void }) {
-  const [linkedUserId, setLinkedUserId] = useState(patient.user_id ?? "");
-  const [condition, setCondition] = useState<Patient["condition"]>(patient.condition);
-  const [saving, setSaving] = useState(false);
+  const { role } = useAuth();
+  const createAccount = useServerFn(createPatientAccount);
+  const resetPassword = useServerFn(resetPatientPassword);
 
-  async function save() {
-    setSaving(true);
-    const update: { user_id: string | null; condition: Patient["condition"] } = {
-      user_id: linkedUserId.trim() || null,
-      condition,
-    };
-    const { error } = await supabase.from("patients").update(update).eq("id", patient.id);
-    setSaving(false);
+  const [condition, setCondition] = useState<Patient["condition"]>(patient.condition);
+  const [savingCondition, setSavingCondition] = useState(false);
+
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [creating, setCreating] = useState(false);
+
+  const [newPassword, setNewPassword] = useState("");
+  const [resetting, setResetting] = useState(false);
+
+  async function saveCondition() {
+    setSavingCondition(true);
+    const { error } = await supabase.from("patients").update({ condition }).eq("id", patient.id);
+    setSavingCondition(false);
     if (error) return toast.error(error.message);
-    toast.success("Account & condition updated");
+    toast.success("Condition updated");
     onSaved();
   }
 
+  async function handleCreateAccount(e: React.FormEvent) {
+    e.preventDefault();
+    if (password.length < 6) return toast.error("Password must be at least 6 characters");
+    setCreating(true);
+    try {
+      await createAccount({ data: { patientId: patient.id, email: email.trim(), password } });
+      toast.success(`Account created. Share these credentials with ${patient.name}.`);
+      setEmail(""); setPassword("");
+      onSaved();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to create account");
+    } finally {
+      setCreating(false);
+    }
+  }
+
+  async function handleResetPassword(e: React.FormEvent) {
+    e.preventDefault();
+    if (newPassword.length < 6) return toast.error("Password must be at least 6 characters");
+    setResetting(true);
+    try {
+      await resetPassword({ data: { patientId: patient.id, password: newPassword } });
+      toast.success("Password reset. Share the new password with the mother.");
+      setNewPassword("");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to reset password");
+    } finally {
+      setResetting(false);
+    }
+  }
+
   return (
-    <Card className="p-4 mt-6">
-      <div className="grid md:grid-cols-3 gap-4 items-end">
-        <div className="md:col-span-2">
-          <Label>Mother's account user ID (optional)</Label>
-          <Input
-            placeholder="Paste her auth user ID after she signs up"
-            value={linkedUserId}
-            onChange={(e) => setLinkedUserId(e.target.value)}
-          />
-          <p className="text-xs text-muted-foreground mt-1">
-            Ask the mother to create an "Expectant mother" account, then paste her user ID here so she can see her records.
-          </p>
+    <Card className="p-4 mt-6 space-y-4">
+      <div className="grid md:grid-cols-[1fr_200px] gap-4 items-end">
+        <div>
+          <Label className="text-xs uppercase tracking-wide text-muted-foreground">Mother's portal account</Label>
+          {patient.user_id ? (
+            <p className="text-sm mt-1">
+              Linked · she can sign in at <span className="font-mono">/login</span> with her email.
+            </p>
+          ) : (
+            <p className="text-sm mt-1 text-muted-foreground">
+              No account yet. Create one below so she can log in to her portal.
+            </p>
+          )}
         </div>
         <div>
           <Label>Condition</Label>
-          <Select value={condition} onValueChange={(v) => setCondition(v as Patient["condition"])}>
-            <SelectTrigger><SelectValue /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value="normal">Normal</SelectItem>
-              <SelectItem value="monitor">Monitor</SelectItem>
-              <SelectItem value="critical">Critical</SelectItem>
-            </SelectContent>
-          </Select>
+          <div className="flex gap-2">
+            <Select value={condition} onValueChange={(v) => setCondition(v as Patient["condition"])}>
+              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="normal">Normal</SelectItem>
+                <SelectItem value="monitor">Monitor</SelectItem>
+                <SelectItem value="critical">Critical</SelectItem>
+              </SelectContent>
+            </Select>
+            <Button size="sm" onClick={saveCondition} disabled={savingCondition}>
+              {savingCondition ? "…" : "Save"}
+            </Button>
+          </div>
         </div>
       </div>
-      <div className="mt-3 flex justify-end">
-        <Button size="sm" onClick={save} disabled={saving}>{saving ? "Saving…" : "Save"}</Button>
-      </div>
+
+      {!patient.user_id && (
+        <form onSubmit={handleCreateAccount} className="grid md:grid-cols-[1fr_1fr_auto] gap-3 items-end border-t pt-4">
+          <div>
+            <Label>Mother's email</Label>
+            <Input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="mother@example.com" />
+          </div>
+          <div>
+            <Label>Initial password</Label>
+            <Input type="text" required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="At least 6 characters" />
+          </div>
+          <Button type="submit" disabled={creating}>{creating ? "Creating…" : "Create account"}</Button>
+        </form>
+      )}
+
+      {patient.user_id && role === "admin" && (
+        <form onSubmit={handleResetPassword} className="grid md:grid-cols-[1fr_auto] gap-3 items-end border-t pt-4">
+          <div>
+            <Label>Reset password (admin only)</Label>
+            <Input type="text" required minLength={6} value={newPassword} onChange={(e) => setNewPassword(e.target.value)} placeholder="New password" />
+          </div>
+          <Button type="submit" variant="secondary" disabled={resetting}>{resetting ? "Resetting…" : "Reset password"}</Button>
+        </form>
+      )}
     </Card>
   );
 }
