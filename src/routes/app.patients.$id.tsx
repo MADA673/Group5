@@ -74,6 +74,11 @@ function PatientProfile() {
 
       <AccountConditionPanel patient={patient} onSaved={load} />
 
+      <RiskPanel risk={computeRisk({ dob: patient.dob, trimester: patient.trimester, visits: anc, deliveriesCount: deliveries.length })} />
+      <VitalsTrends visits={anc} />
+
+
+
       <Tabs defaultValue="anc" className="mt-8">
         <TabsList>
           <TabsTrigger value="anc">ANC ({anc.length})</TabsTrigger>
