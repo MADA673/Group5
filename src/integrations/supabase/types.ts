@@ -174,6 +174,57 @@ export type Database = {
         }
         Relationships: []
       }
+      lab_results: {
+        Row: {
+          blood_group: string | null
+          created_at: string
+          hemoglobin: number | null
+          hiv_status: string | null
+          id: string
+          malaria_status: string | null
+          notes: string | null
+          patient_id: string
+          recorded_by: string | null
+          rhesus: string | null
+          syphilis_status: string | null
+          test_date: string
+          urine_glucose: string | null
+          urine_protein: string | null
+        }
+        Insert: {
+          blood_group?: string | null
+          created_at?: string
+          hemoglobin?: number | null
+          hiv_status?: string | null
+          id?: string
+          malaria_status?: string | null
+          notes?: string | null
+          patient_id: string
+          recorded_by?: string | null
+          rhesus?: string | null
+          syphilis_status?: string | null
+          test_date?: string
+          urine_glucose?: string | null
+          urine_protein?: string | null
+        }
+        Update: {
+          blood_group?: string | null
+          created_at?: string
+          hemoglobin?: number | null
+          hiv_status?: string | null
+          id?: string
+          malaria_status?: string | null
+          notes?: string | null
+          patient_id?: string
+          recorded_by?: string | null
+          rhesus?: string | null
+          syphilis_status?: string | null
+          test_date?: string
+          urine_glucose?: string | null
+          urine_protein?: string | null
+        }
+        Relationships: []
+      }
       patients: {
         Row: {
           condition: string
