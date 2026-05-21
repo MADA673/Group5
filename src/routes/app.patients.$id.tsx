@@ -79,7 +79,7 @@ function PatientProfile() {
 
       <AccountConditionPanel patient={patient} onSaved={load} />
 
-      <RiskPanel risk={computeRisk({ dob: patient.dob, trimester: patient.trimester, visits: anc, deliveriesCount: deliveries.length })} />
+      <RiskPanel risk={computeRisk({ dob: patient.dob, trimester: patient.trimester, visits: anc, deliveriesCount: deliveries.length, latestLab: labs[0] ?? null })} />
       <VitalsTrends visits={anc} />
 
 
