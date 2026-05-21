@@ -15,6 +15,9 @@ import { ArrowLeft, Plus } from "lucide-react";
 import { sendSms } from "@/lib/sms";
 import { useAuth } from "@/lib/auth";
 import { createPatientAccount, resetPatientPassword } from "@/lib/patient-accounts.functions";
+import { computeRisk } from "@/lib/risk";
+import { RiskPanel } from "@/components/patient/RiskPanel";
+import { VitalsTrends } from "@/components/patient/VitalsTrends";
 
 export const Route = createFileRoute("/app/patients/$id")({
   component: PatientProfile,
