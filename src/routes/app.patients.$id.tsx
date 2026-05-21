@@ -37,19 +37,23 @@ function PatientProfile() {
   const [deliveries, setDeliveries] = useState<any[]>([]);
   const [postnatal, setPostnatal] = useState<any[]>([]);
   const [referrals, setReferrals] = useState<any[]>([]);
+  const [labs, setLabs] = useState<LabResult[]>([]);
   const [facilities, setFacilities] = useState<{ id: string; name: string }[]>([]);
 
   const load = useCallback(async () => {
-    const [{ data: p }, { data: a }, { data: d }, { data: pn }, { data: r }, { data: f }] = await Promise.all([
+    const [{ data: p }, { data: a }, { data: d }, { data: pn }, { data: r }, { data: l }, { data: f }] = await Promise.all([
       supabase.from("patients").select("*").eq("id", id).maybeSingle(),
       supabase.from("antenatal_visits").select("*").eq("patient_id", id).order("visit_date", { ascending: false }),
       supabase.from("deliveries").select("*").eq("patient_id", id).order("delivery_date", { ascending: false }),
       supabase.from("postnatal_visits").select("*").eq("patient_id", id).order("visit_date", { ascending: false }),
       supabase.from("referrals").select("*, from_facility:facilities!referrals_from_facility_id_fkey(name), to_facility:facilities!referrals_to_facility_id_fkey(name)").eq("patient_id", id).order("created_at", { ascending: false }),
+      supabase.from("lab_results").select("*").eq("patient_id", id).order("test_date", { ascending: false }),
       supabase.from("facilities").select("id,name").order("name"),
     ]);
     setPatient(p as Patient | null);
-    setAnc(a ?? []); setDeliveries(d ?? []); setPostnatal(pn ?? []); setReferrals(r ?? []); setFacilities(f ?? []);
+    setAnc(a ?? []); setDeliveries(d ?? []); setPostnatal(pn ?? []); setReferrals(r ?? []);
+    setLabs((l ?? []) as LabResult[]);
+    setFacilities(f ?? []);
   }, [id]);
 
   useEffect(() => { load(); }, [load]);
