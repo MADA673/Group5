@@ -94,6 +94,22 @@ export function computeRisk(input: RiskInput): RiskResult {
     factors.push({ label: "Proteinuria (pre-eclampsia risk)", severity: "high", points: 25 });
   }
 
+  // Structured lab results (override / supplement free-text scan)
+  const lab = input.latestLab;
+  if (lab) {
+    if (lab.hemoglobin != null) {
+      if (lab.hemoglobin < 7) factors.push({ label: `Severe anaemia (Hb ${lab.hemoglobin})`, severity: "high", points: 30 });
+      else if (lab.hemoglobin < 11) factors.push({ label: `Anaemia (Hb ${lab.hemoglobin})`, severity: "moderate", points: 15 });
+    }
+    if (lab.hiv_status === "positive") factors.push({ label: "HIV positive", severity: "high", points: 25 });
+    if (lab.syphilis_status === "positive") factors.push({ label: "Syphilis positive", severity: "high", points: 20 });
+    if (lab.urine_protein === "++" || lab.urine_protein === "+++") {
+      factors.push({ label: `Proteinuria ${lab.urine_protein} (pre-eclampsia)`, severity: "high", points: 25 });
+    } else if (lab.urine_protein === "+") {
+      factors.push({ label: "Proteinuria + (monitor)", severity: "moderate", points: 10 });
+    }
+  }
+
   // No ANC visits in third trimester
   if (input.trimester === 3 && input.visits.length === 0) {
     factors.push({ label: "No ANC visits recorded in 3rd trimester", severity: "high", points: 20 });
