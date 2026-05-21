@@ -18,6 +18,7 @@ import { createPatientAccount, resetPatientPassword } from "@/lib/patient-accoun
 import { computeRisk } from "@/lib/risk";
 import { RiskPanel } from "@/components/patient/RiskPanel";
 import { VitalsTrends } from "@/components/patient/VitalsTrends";
+import { LabResultForm, LabResultCard, type LabResult } from "@/components/patient/LabResults";
 
 export const Route = createFileRoute("/app/patients/$id")({
   component: PatientProfile,
@@ -36,19 +37,23 @@ function PatientProfile() {
   const [deliveries, setDeliveries] = useState<any[]>([]);
   const [postnatal, setPostnatal] = useState<any[]>([]);
   const [referrals, setReferrals] = useState<any[]>([]);
+  const [labs, setLabs] = useState<LabResult[]>([]);
   const [facilities, setFacilities] = useState<{ id: string; name: string }[]>([]);
 
   const load = useCallback(async () => {
-    const [{ data: p }, { data: a }, { data: d }, { data: pn }, { data: r }, { data: f }] = await Promise.all([
+    const [{ data: p }, { data: a }, { data: d }, { data: pn }, { data: r }, { data: l }, { data: f }] = await Promise.all([
       supabase.from("patients").select("*").eq("id", id).maybeSingle(),
       supabase.from("antenatal_visits").select("*").eq("patient_id", id).order("visit_date", { ascending: false }),
       supabase.from("deliveries").select("*").eq("patient_id", id).order("delivery_date", { ascending: false }),
       supabase.from("postnatal_visits").select("*").eq("patient_id", id).order("visit_date", { ascending: false }),
       supabase.from("referrals").select("*, from_facility:facilities!referrals_from_facility_id_fkey(name), to_facility:facilities!referrals_to_facility_id_fkey(name)").eq("patient_id", id).order("created_at", { ascending: false }),
+      supabase.from("lab_results").select("*").eq("patient_id", id).order("test_date", { ascending: false }),
       supabase.from("facilities").select("id,name").order("name"),
     ]);
     setPatient(p as Patient | null);
-    setAnc(a ?? []); setDeliveries(d ?? []); setPostnatal(pn ?? []); setReferrals(r ?? []); setFacilities(f ?? []);
+    setAnc(a ?? []); setDeliveries(d ?? []); setPostnatal(pn ?? []); setReferrals(r ?? []);
+    setLabs((l ?? []) as LabResult[]);
+    setFacilities(f ?? []);
   }, [id]);
 
   useEffect(() => { load(); }, [load]);
@@ -74,7 +79,7 @@ function PatientProfile() {
 
       <AccountConditionPanel patient={patient} onSaved={load} />
 
-      <RiskPanel risk={computeRisk({ dob: patient.dob, trimester: patient.trimester, visits: anc, deliveriesCount: deliveries.length })} />
+      <RiskPanel risk={computeRisk({ dob: patient.dob, trimester: patient.trimester, visits: anc, deliveriesCount: deliveries.length, latestLab: labs[0] ?? null })} />
       <VitalsTrends visits={anc} />
 
 
@@ -82,10 +87,18 @@ function PatientProfile() {
       <Tabs defaultValue="anc" className="mt-8">
         <TabsList>
           <TabsTrigger value="anc">ANC ({anc.length})</TabsTrigger>
+          <TabsTrigger value="labs">Labs ({labs.length})</TabsTrigger>
           <TabsTrigger value="delivery">Delivery ({deliveries.length})</TabsTrigger>
           <TabsTrigger value="postnatal">Postnatal ({postnatal.length})</TabsTrigger>
           <TabsTrigger value="referrals">Referrals ({referrals.length})</TabsTrigger>
         </TabsList>
+
+        <TabsContent value="labs" className="space-y-3">
+          <LabResultForm patientId={id} onSaved={load} />
+          {labs.map((r) => <LabResultCard key={r.id} r={r} />)}
+          {labs.length === 0 && <p className="text-sm text-muted-foreground">No lab results recorded.</p>}
+        </TabsContent>
+
 
         <TabsContent value="anc" className="space-y-3">
           <AncForm patientId={id} phone={patient.phone} onSaved={load} />
