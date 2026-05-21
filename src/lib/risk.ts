@@ -11,6 +11,12 @@ export interface RiskInput {
     lab_results: string | null;
   }>;
   deliveriesCount: number; // parity proxy (prior deliveries on record)
+  latestLab?: {
+    hemoglobin: number | null;
+    hiv_status: string | null;
+    syphilis_status: string | null;
+    urine_protein: string | null;
+  } | null;
 }
 
 export interface RiskFactor {
