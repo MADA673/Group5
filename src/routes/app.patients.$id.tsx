@@ -87,10 +87,18 @@ function PatientProfile() {
       <Tabs defaultValue="anc" className="mt-8">
         <TabsList>
           <TabsTrigger value="anc">ANC ({anc.length})</TabsTrigger>
+          <TabsTrigger value="labs">Labs ({labs.length})</TabsTrigger>
           <TabsTrigger value="delivery">Delivery ({deliveries.length})</TabsTrigger>
           <TabsTrigger value="postnatal">Postnatal ({postnatal.length})</TabsTrigger>
           <TabsTrigger value="referrals">Referrals ({referrals.length})</TabsTrigger>
         </TabsList>
+
+        <TabsContent value="labs" className="space-y-3">
+          <LabResultForm patientId={id} onSaved={load} />
+          {labs.map((r) => <LabResultCard key={r.id} r={r} />)}
+          {labs.length === 0 && <p className="text-sm text-muted-foreground">No lab results recorded.</p>}
+        </TabsContent>
+
 
         <TabsContent value="anc" className="space-y-3">
           <AncForm patientId={id} phone={patient.phone} onSaved={load} />
