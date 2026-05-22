@@ -24,7 +24,7 @@ export const listStaff = createServerFn({ method: "GET" })
     const { data: roleRows, error: rErr } = await supabaseAdmin
       .from("user_roles")
       .select("user_id, role")
-      .in("role", STAFF_ROLES as unknown as string[]);
+      .in("role", STAFF_ROLES as unknown as ("nurse" | "doctor" | "admin")[]);
     if (rErr) throw new Error(rErr.message);
 
     const userIds = Array.from(new Set((roleRows ?? []).map((r) => r.user_id)));
@@ -116,7 +116,7 @@ export const setStaffRole = createServerFn({ method: "POST" })
       .from("user_roles")
       .delete()
       .eq("user_id", data.userId)
-      .in("role", STAFF_ROLES as unknown as string[]);
+      .in("role", STAFF_ROLES as unknown as ("nurse" | "doctor" | "admin")[]);
 
     const { error } = await supabaseAdmin
       .from("user_roles")
