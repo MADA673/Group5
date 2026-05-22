@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { HeartPulse, Stethoscope, Baby } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { supabase } from "@/integrations/supabase/client";
+import { LanguageSwitcher } from "@/lib/i18n";
 
 export const Route = createFileRoute("/login")({
   component: Login,
@@ -80,7 +81,10 @@ function Login() {
 
       <div className="flex items-center justify-center p-6 md:p-12 bg-background">
         <div className="w-full max-w-sm">
-          <h2 className="font-display text-2xl font-semibold text-primary mb-1">Welcome</h2>
+          <div className="flex items-center justify-between mb-1">
+            <h2 className="font-display text-2xl font-semibold text-primary">Welcome</h2>
+            <LanguageSwitcher />
+          </div>
           <p className="text-sm text-muted-foreground mb-6">Choose how you'll use MCJ.</p>
 
           <div className="grid grid-cols-2 gap-2 mb-6">
