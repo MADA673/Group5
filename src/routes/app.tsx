@@ -1,8 +1,9 @@
 import { createFileRoute, Outlet, Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { useAuth } from "@/lib/auth";
+import { useT, LanguageSwitcher } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
-import { HeartPulse, Users, LayoutDashboard, LogOut } from "lucide-react";
+import { HeartPulse, Users, LayoutDashboard, LogOut, Shield } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/app")({
@@ -13,6 +14,7 @@ function AppShell() {
   const { user, role, loading, signOut } = useAuth();
   const navigate = useNavigate();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const { t } = useT();
 
   useEffect(() => {
     if (!loading && !user) navigate({ to: "/login" });
@@ -20,13 +22,14 @@ function AppShell() {
   }, [user, role, loading, navigate]);
 
   if (loading || !user) {
-    return <div className="min-h-screen flex items-center justify-center text-muted-foreground">Loading…</div>;
+    return <div className="min-h-screen flex items-center justify-center text-muted-foreground">{t("common.loading")}</div>;
   }
 
   const nav = [
-    { to: "/app", label: "Overview", Icon: LayoutDashboard, exact: true, show: true },
-    { to: "/app/patients", label: "Patients", Icon: Users, exact: false, show: role !== "admin" || true },
-    { to: "/app/dashboard", label: "Analytics", Icon: LayoutDashboard, exact: false, show: role === "admin" },
+    { to: "/app", label: t("nav.overview"), Icon: LayoutDashboard, exact: true, show: true },
+    { to: "/app/patients", label: t("nav.patients"), Icon: Users, exact: false, show: true },
+    { to: "/app/dashboard", label: t("nav.analytics"), Icon: LayoutDashboard, exact: false, show: role === "admin" },
+    { to: "/app/admin", label: t("nav.admin"), Icon: Shield, exact: false, show: role === "admin" },
   ];
 
   return (
@@ -54,14 +57,15 @@ function AppShell() {
             );
           })}
         </nav>
-        <div className="border-t border-sidebar-border pt-4 mt-4">
-          <div className="px-3 mb-2">
+        <div className="border-t border-sidebar-border pt-4 mt-4 space-y-3">
+          <div className="px-3">
             <p className="text-xs text-sidebar-foreground/60 truncate">{user.email}</p>
             <p className="text-xs uppercase tracking-wide text-accent">{role}</p>
           </div>
+          <div className="px-3"><LanguageSwitcher className="w-full" /></div>
           <Button variant="ghost" size="sm" className="w-full justify-start text-sidebar-foreground hover:bg-sidebar-accent/50 hover:text-sidebar-accent-foreground" onClick={() => { signOut(); navigate({ to: "/" }); }}>
             <LogOut className="h-4 w-4 mr-2" />
-            Sign out
+            {t("nav.signout")}
           </Button>
         </div>
       </aside>
