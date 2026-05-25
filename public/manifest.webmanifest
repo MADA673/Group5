@@ -1,0 +1,17 @@
+{
+  "name": "Mother Care Journey",
+  "short_name": "MCJ",
+  "description": "Maternal health records for Malawi facilities",
+  "start_url": "/app",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0f3460",
+  "icons": [
+    {
+      "src": "/favicon.ico",
+      "sizes": "any",
+      "type": "image/x-icon"
+    }
+  ]
+}
