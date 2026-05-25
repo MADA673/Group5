@@ -15,6 +15,7 @@ import { Route as AppRouteImport } from './routes/app'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as PatientIndexRouteImport } from './routes/patient.index'
 import { Route as AppIndexRouteImport } from './routes/app.index'
+import { Route as AppProductivityRouteImport } from './routes/app.productivity'
 import { Route as AppDashboardRouteImport } from './routes/app.dashboard'
 import { Route as AppAdminRouteImport } from './routes/app.admin'
 import { Route as AppPatientsIndexRouteImport } from './routes/app.patients.index'
@@ -51,6 +52,11 @@ const AppIndexRoute = AppIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AppRoute,
 } as any)
+const AppProductivityRoute = AppProductivityRouteImport.update({
+  id: '/productivity',
+  path: '/productivity',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppDashboardRoute = AppDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
@@ -85,6 +91,7 @@ export interface FileRoutesByFullPath {
   '/patient': typeof PatientRouteWithChildren
   '/app/admin': typeof AppAdminRoute
   '/app/dashboard': typeof AppDashboardRoute
+  '/app/productivity': typeof AppProductivityRoute
   '/app/': typeof AppIndexRoute
   '/patient/': typeof PatientIndexRoute
   '/app/patients/$id': typeof AppPatientsIdRoute
@@ -96,6 +103,7 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/app/admin': typeof AppAdminRoute
   '/app/dashboard': typeof AppDashboardRoute
+  '/app/productivity': typeof AppProductivityRoute
   '/app': typeof AppIndexRoute
   '/patient': typeof PatientIndexRoute
   '/app/patients/$id': typeof AppPatientsIdRoute
@@ -110,6 +118,7 @@ export interface FileRoutesById {
   '/patient': typeof PatientRouteWithChildren
   '/app/admin': typeof AppAdminRoute
   '/app/dashboard': typeof AppDashboardRoute
+  '/app/productivity': typeof AppProductivityRoute
   '/app/': typeof AppIndexRoute
   '/patient/': typeof PatientIndexRoute
   '/app/patients/$id': typeof AppPatientsIdRoute
@@ -125,6 +134,7 @@ export interface FileRouteTypes {
     | '/patient'
     | '/app/admin'
     | '/app/dashboard'
+    | '/app/productivity'
     | '/app/'
     | '/patient/'
     | '/app/patients/$id'
@@ -136,6 +146,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/app/admin'
     | '/app/dashboard'
+    | '/app/productivity'
     | '/app'
     | '/patient'
     | '/app/patients/$id'
@@ -149,6 +160,7 @@ export interface FileRouteTypes {
     | '/patient'
     | '/app/admin'
     | '/app/dashboard'
+    | '/app/productivity'
     | '/app/'
     | '/patient/'
     | '/app/patients/$id'
@@ -208,6 +220,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppIndexRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/productivity': {
+      id: '/app/productivity'
+      path: '/productivity'
+      fullPath: '/app/productivity'
+      preLoaderRoute: typeof AppProductivityRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/app/dashboard': {
       id: '/app/dashboard'
       path: '/dashboard'
@@ -249,6 +268,7 @@ declare module '@tanstack/react-router' {
 interface AppRouteChildren {
   AppAdminRoute: typeof AppAdminRoute
   AppDashboardRoute: typeof AppDashboardRoute
+  AppProductivityRoute: typeof AppProductivityRoute
   AppIndexRoute: typeof AppIndexRoute
   AppPatientsIdRoute: typeof AppPatientsIdRoute
   AppPatientsIndexRoute: typeof AppPatientsIndexRoute
@@ -257,6 +277,7 @@ interface AppRouteChildren {
 const AppRouteChildren: AppRouteChildren = {
   AppAdminRoute: AppAdminRoute,
   AppDashboardRoute: AppDashboardRoute,
+  AppProductivityRoute: AppProductivityRoute,
   AppIndexRoute: AppIndexRoute,
   AppPatientsIdRoute: AppPatientsIdRoute,
   AppPatientsIndexRoute: AppPatientsIndexRoute,
