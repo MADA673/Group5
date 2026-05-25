@@ -3,7 +3,7 @@ import { useEffect } from "react";
 import { useAuth } from "@/lib/auth";
 import { useT, LanguageSwitcher } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
-import { HeartPulse, Users, LayoutDashboard, LogOut, Shield, Activity } from "lucide-react";
+import { HeartPulse, Users, LayoutDashboard, LogOut, Shield, Activity, MessageSquare, ClipboardList } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/app")({
@@ -28,6 +28,8 @@ function AppShell() {
   const nav = [
     { to: "/app", label: t("nav.overview"), Icon: LayoutDashboard, exact: true, show: true },
     { to: "/app/patients", label: t("nav.patients"), Icon: Users, exact: false, show: true },
+    { to: "/app/bulk-sms", label: "Bulk SMS", Icon: MessageSquare, exact: false, show: true },
+    { to: "/app/handover", label: "Handover", Icon: ClipboardList, exact: false, show: true },
     { to: "/app/dashboard", label: t("nav.analytics"), Icon: LayoutDashboard, exact: false, show: role === "admin" },
     { to: "/app/productivity", label: "Productivity", Icon: Activity, exact: false, show: role === "admin" },
     { to: "/app/admin", label: t("nav.admin"), Icon: Shield, exact: false, show: role === "admin" },

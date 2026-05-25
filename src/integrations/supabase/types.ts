@@ -150,6 +150,39 @@ export type Database = {
         }
         Relationships: []
       }
+      handover_notes: {
+        Row: {
+          author_id: string
+          created_at: string
+          facility_id: string | null
+          id: string
+          patients_on_watch: string | null
+          pending_tasks: string | null
+          shift: string
+          summary: string
+        }
+        Insert: {
+          author_id: string
+          created_at?: string
+          facility_id?: string | null
+          id?: string
+          patients_on_watch?: string | null
+          pending_tasks?: string | null
+          shift?: string
+          summary: string
+        }
+        Update: {
+          author_id?: string
+          created_at?: string
+          facility_id?: string | null
+          id?: string
+          patients_on_watch?: string | null
+          pending_tasks?: string | null
+          shift?: string
+          summary?: string
+        }
+        Relationships: []
+      }
       health_tips: {
         Row: {
           body: string
