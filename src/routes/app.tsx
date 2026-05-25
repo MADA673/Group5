@@ -29,6 +29,7 @@ function AppShell() {
     { to: "/app", label: t("nav.overview"), Icon: LayoutDashboard, exact: true, show: true },
     { to: "/app/patients", label: t("nav.patients"), Icon: Users, exact: false, show: true },
     { to: "/app/dashboard", label: t("nav.analytics"), Icon: LayoutDashboard, exact: false, show: role === "admin" },
+    { to: "/app/productivity", label: "Productivity", Icon: Activity, exact: false, show: role === "admin" },
     { to: "/app/admin", label: t("nav.admin"), Icon: Shield, exact: false, show: role === "admin" },
   ];
 
