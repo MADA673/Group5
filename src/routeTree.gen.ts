@@ -17,6 +17,7 @@ import { Route as PatientIndexRouteImport } from './routes/patient.index'
 import { Route as AppIndexRouteImport } from './routes/app.index'
 import { Route as AppProductivityRouteImport } from './routes/app.productivity'
 import { Route as AppDashboardRouteImport } from './routes/app.dashboard'
+import { Route as AppBulkSmsRouteImport } from './routes/app.bulk-sms'
 import { Route as AppAdminRouteImport } from './routes/app.admin'
 import { Route as AppPatientsIndexRouteImport } from './routes/app.patients.index'
 import { Route as AppPatientsIdRouteImport } from './routes/app.patients.$id'
@@ -62,6 +63,11 @@ const AppDashboardRoute = AppDashboardRouteImport.update({
   path: '/dashboard',
   getParentRoute: () => AppRoute,
 } as any)
+const AppBulkSmsRoute = AppBulkSmsRouteImport.update({
+  id: '/bulk-sms',
+  path: '/bulk-sms',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppAdminRoute = AppAdminRouteImport.update({
   id: '/admin',
   path: '/admin',
@@ -90,6 +96,7 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/patient': typeof PatientRouteWithChildren
   '/app/admin': typeof AppAdminRoute
+  '/app/bulk-sms': typeof AppBulkSmsRoute
   '/app/dashboard': typeof AppDashboardRoute
   '/app/productivity': typeof AppProductivityRoute
   '/app/': typeof AppIndexRoute
@@ -102,6 +109,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
   '/app/admin': typeof AppAdminRoute
+  '/app/bulk-sms': typeof AppBulkSmsRoute
   '/app/dashboard': typeof AppDashboardRoute
   '/app/productivity': typeof AppProductivityRoute
   '/app': typeof AppIndexRoute
@@ -117,6 +125,7 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/patient': typeof PatientRouteWithChildren
   '/app/admin': typeof AppAdminRoute
+  '/app/bulk-sms': typeof AppBulkSmsRoute
   '/app/dashboard': typeof AppDashboardRoute
   '/app/productivity': typeof AppProductivityRoute
   '/app/': typeof AppIndexRoute
@@ -133,6 +142,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/patient'
     | '/app/admin'
+    | '/app/bulk-sms'
     | '/app/dashboard'
     | '/app/productivity'
     | '/app/'
@@ -145,6 +155,7 @@ export interface FileRouteTypes {
     | '/'
     | '/login'
     | '/app/admin'
+    | '/app/bulk-sms'
     | '/app/dashboard'
     | '/app/productivity'
     | '/app'
@@ -159,6 +170,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/patient'
     | '/app/admin'
+    | '/app/bulk-sms'
     | '/app/dashboard'
     | '/app/productivity'
     | '/app/'
@@ -234,6 +246,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppDashboardRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/bulk-sms': {
+      id: '/app/bulk-sms'
+      path: '/bulk-sms'
+      fullPath: '/app/bulk-sms'
+      preLoaderRoute: typeof AppBulkSmsRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/app/admin': {
       id: '/app/admin'
       path: '/admin'
@@ -267,6 +286,7 @@ declare module '@tanstack/react-router' {
 
 interface AppRouteChildren {
   AppAdminRoute: typeof AppAdminRoute
+  AppBulkSmsRoute: typeof AppBulkSmsRoute
   AppDashboardRoute: typeof AppDashboardRoute
   AppProductivityRoute: typeof AppProductivityRoute
   AppIndexRoute: typeof AppIndexRoute
@@ -276,6 +296,7 @@ interface AppRouteChildren {
 
 const AppRouteChildren: AppRouteChildren = {
   AppAdminRoute: AppAdminRoute,
+  AppBulkSmsRoute: AppBulkSmsRoute,
   AppDashboardRoute: AppDashboardRoute,
   AppProductivityRoute: AppProductivityRoute,
   AppIndexRoute: AppIndexRoute,
@@ -306,3 +327,13 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
