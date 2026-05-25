@@ -3,7 +3,7 @@ import { useEffect } from "react";
 import { useAuth } from "@/lib/auth";
 import { useT, LanguageSwitcher } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
-import { HeartPulse, Users, LayoutDashboard, LogOut, Shield, Activity } from "lucide-react";
+import { HeartPulse, Users, LayoutDashboard, LogOut, Shield, Activity, MessageSquare, ClipboardList } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/app")({
