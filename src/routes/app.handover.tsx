@@ -1,7 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState, type FormEvent } from "react";
+import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
+import { sendNotification } from "@/lib/notifications.functions";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -24,6 +26,7 @@ interface Note {
 
 function HandoverPage() {
   const { user } = useAuth();
+  const notify = useServerFn(sendNotification);
   const [notes, setNotes] = useState<Note[]>([]);
   const [shift, setShift] = useState("day");
   const [summary, setSummary] = useState("");
@@ -63,6 +66,16 @@ function HandoverPage() {
     setSaving(false);
     if (error) return toast.error(error.message);
     toast.success("Handover note saved");
+    // Fan-out notification to all nurses (best-effort).
+    notify({
+      data: {
+        targetRole: "nurse",
+        title: `New ${shift} shift handover`,
+        body: summary.trim().slice(0, 140),
+        url: "/app/handover",
+        category: "handover",
+      },
+    }).catch(() => {});
     setSummary(""); setWatch(""); setTasks("");
     load();
   }

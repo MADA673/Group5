@@ -5,7 +5,8 @@ import { useT, LanguageSwitcher } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { HeartPulse, Users, LayoutDashboard, LogOut, Shield, Activity, MessageSquare, ClipboardList, Eye, EyeOff, UserCircle2 } from "lucide-react";
+import { HeartPulse, Users, LayoutDashboard, LogOut, Shield, Activity, MessageSquare, ClipboardList, Eye, EyeOff, UserCircle2, Bell } from "lucide-react";
+import { NotificationBell } from "@/components/NotificationBell";
 import { cn } from "@/lib/utils";
 
 function maskEmail(email: string) {
@@ -40,6 +41,7 @@ function AppShell() {
     { to: "/app/patients", label: t("nav.patients"), Icon: Users, exact: false, show: true },
     { to: "/app/bulk-sms", label: "Bulk SMS", Icon: MessageSquare, exact: false, show: true },
     { to: "/app/handover", label: "Handover", Icon: ClipboardList, exact: false, show: true },
+    { to: "/app/notifications", label: "Notifications", Icon: Bell, exact: false, show: role === "admin" || role === "nurse" },
     { to: "/app/dashboard", label: t("nav.analytics"), Icon: LayoutDashboard, exact: false, show: role === "admin" },
     { to: "/app/productivity", label: "Productivity", Icon: Activity, exact: false, show: role === "admin" },
     { to: "/app/admin", label: t("nav.admin"), Icon: Shield, exact: false, show: role === "admin" },
@@ -55,16 +57,19 @@ function AppShell() {
             <HeartPulse className="h-5 w-5 text-accent" />
             MCJ
           </Link>
-          <Button
-            variant="ghost"
-            size="sm"
-            className="text-sidebar-foreground hover:bg-sidebar-accent/50 hover:text-sidebar-accent-foreground"
-            onClick={() => { signOut(); navigate({ to: "/" }); }}
-            aria-label={t("nav.signout")}
-            title={t("nav.signout")}
-          >
-            <LogOut className="h-4 w-4" />
-          </Button>
+          <div className="flex items-center gap-1">
+            <NotificationBell />
+            <Button
+              variant="ghost"
+              size="sm"
+              className="text-sidebar-foreground hover:bg-sidebar-accent/50 hover:text-sidebar-accent-foreground"
+              onClick={() => { signOut(); navigate({ to: "/" }); }}
+              aria-label={t("nav.signout")}
+              title={t("nav.signout")}
+            >
+              <LogOut className="h-4 w-4" />
+            </Button>
+          </div>
         </div>
         <nav className="flex-1 space-y-1">
           {nav.filter((n) => n.show).map(({ to, label, Icon, exact }) => {
