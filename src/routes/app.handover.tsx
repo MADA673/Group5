@@ -66,6 +66,16 @@ function HandoverPage() {
     setSaving(false);
     if (error) return toast.error(error.message);
     toast.success("Handover note saved");
+    // Fan-out notification to all nurses (best-effort).
+    notify({
+      data: {
+        targetRole: "nurse",
+        title: `New ${shift} shift handover`,
+        body: summary.trim().slice(0, 140),
+        url: "/app/handover",
+        category: "handover",
+      },
+    }).catch(() => {});
     setSummary(""); setWatch(""); setTasks("");
     load();
   }
