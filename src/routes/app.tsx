@@ -5,7 +5,8 @@ import { useT, LanguageSwitcher } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { HeartPulse, Users, LayoutDashboard, LogOut, Shield, Activity, MessageSquare, ClipboardList, Eye, EyeOff, UserCircle2 } from "lucide-react";
+import { HeartPulse, Users, LayoutDashboard, LogOut, Shield, Activity, MessageSquare, ClipboardList, Eye, EyeOff, UserCircle2, Bell } from "lucide-react";
+import { NotificationBell } from "@/components/NotificationBell";
 import { cn } from "@/lib/utils";
 
 function maskEmail(email: string) {
