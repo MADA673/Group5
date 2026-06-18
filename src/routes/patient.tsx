@@ -30,17 +30,20 @@ function PatientShell() {
             <HeartPulse className="h-5 w-5 text-accent" />
             My Care Journey
           </Link>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => {
-              signOut();
-              navigate({ to: "/" });
-            }}
-          >
-            <LogOut className="h-4 w-4 mr-2" />
-            Sign out
-          </Button>
+          <div className="flex items-center gap-1">
+            <NotificationBell />
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                signOut();
+                navigate({ to: "/" });
+              }}
+            >
+              <LogOut className="h-4 w-4 mr-2" />
+              Sign out
+            </Button>
+          </div>
         </div>
       </header>
       <main className="max-w-3xl mx-auto px-4 py-6 pb-20">
