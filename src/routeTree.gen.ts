@@ -16,6 +16,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as PatientIndexRouteImport } from './routes/patient.index'
 import { Route as AppIndexRouteImport } from './routes/app.index'
 import { Route as AppProductivityRouteImport } from './routes/app.productivity'
+import { Route as AppNotificationsRouteImport } from './routes/app.notifications'
 import { Route as AppHandoverRouteImport } from './routes/app.handover'
 import { Route as AppDashboardRouteImport } from './routes/app.dashboard'
 import { Route as AppBulkSmsRouteImport } from './routes/app.bulk-sms'
@@ -57,6 +58,11 @@ const AppIndexRoute = AppIndexRouteImport.update({
 const AppProductivityRoute = AppProductivityRouteImport.update({
   id: '/productivity',
   path: '/productivity',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppNotificationsRoute = AppNotificationsRouteImport.update({
+  id: '/notifications',
+  path: '/notifications',
   getParentRoute: () => AppRoute,
 } as any)
 const AppHandoverRoute = AppHandoverRouteImport.update({
@@ -105,6 +111,7 @@ export interface FileRoutesByFullPath {
   '/app/bulk-sms': typeof AppBulkSmsRoute
   '/app/dashboard': typeof AppDashboardRoute
   '/app/handover': typeof AppHandoverRoute
+  '/app/notifications': typeof AppNotificationsRoute
   '/app/productivity': typeof AppProductivityRoute
   '/app/': typeof AppIndexRoute
   '/patient/': typeof PatientIndexRoute
@@ -119,6 +126,7 @@ export interface FileRoutesByTo {
   '/app/bulk-sms': typeof AppBulkSmsRoute
   '/app/dashboard': typeof AppDashboardRoute
   '/app/handover': typeof AppHandoverRoute
+  '/app/notifications': typeof AppNotificationsRoute
   '/app/productivity': typeof AppProductivityRoute
   '/app': typeof AppIndexRoute
   '/patient': typeof PatientIndexRoute
@@ -136,6 +144,7 @@ export interface FileRoutesById {
   '/app/bulk-sms': typeof AppBulkSmsRoute
   '/app/dashboard': typeof AppDashboardRoute
   '/app/handover': typeof AppHandoverRoute
+  '/app/notifications': typeof AppNotificationsRoute
   '/app/productivity': typeof AppProductivityRoute
   '/app/': typeof AppIndexRoute
   '/patient/': typeof PatientIndexRoute
@@ -154,6 +163,7 @@ export interface FileRouteTypes {
     | '/app/bulk-sms'
     | '/app/dashboard'
     | '/app/handover'
+    | '/app/notifications'
     | '/app/productivity'
     | '/app/'
     | '/patient/'
@@ -168,6 +178,7 @@ export interface FileRouteTypes {
     | '/app/bulk-sms'
     | '/app/dashboard'
     | '/app/handover'
+    | '/app/notifications'
     | '/app/productivity'
     | '/app'
     | '/patient'
@@ -184,6 +195,7 @@ export interface FileRouteTypes {
     | '/app/bulk-sms'
     | '/app/dashboard'
     | '/app/handover'
+    | '/app/notifications'
     | '/app/productivity'
     | '/app/'
     | '/patient/'
@@ -251,6 +263,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppProductivityRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/notifications': {
+      id: '/app/notifications'
+      path: '/notifications'
+      fullPath: '/app/notifications'
+      preLoaderRoute: typeof AppNotificationsRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/app/handover': {
       id: '/app/handover'
       path: '/handover'
@@ -308,6 +327,7 @@ interface AppRouteChildren {
   AppBulkSmsRoute: typeof AppBulkSmsRoute
   AppDashboardRoute: typeof AppDashboardRoute
   AppHandoverRoute: typeof AppHandoverRoute
+  AppNotificationsRoute: typeof AppNotificationsRoute
   AppProductivityRoute: typeof AppProductivityRoute
   AppIndexRoute: typeof AppIndexRoute
   AppPatientsIdRoute: typeof AppPatientsIdRoute
@@ -319,6 +339,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppBulkSmsRoute: AppBulkSmsRoute,
   AppDashboardRoute: AppDashboardRoute,
   AppHandoverRoute: AppHandoverRoute,
+  AppNotificationsRoute: AppNotificationsRoute,
   AppProductivityRoute: AppProductivityRoute,
   AppIndexRoute: AppIndexRoute,
   AppPatientsIdRoute: AppPatientsIdRoute,
