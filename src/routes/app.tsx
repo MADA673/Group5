@@ -41,6 +41,7 @@ function AppShell() {
     { to: "/app/patients", label: t("nav.patients"), Icon: Users, exact: false, show: true },
     { to: "/app/bulk-sms", label: "Bulk SMS", Icon: MessageSquare, exact: false, show: true },
     { to: "/app/handover", label: "Handover", Icon: ClipboardList, exact: false, show: true },
+    { to: "/app/notifications", label: "Notifications", Icon: Bell, exact: false, show: role === "admin" || role === "nurse" },
     { to: "/app/dashboard", label: t("nav.analytics"), Icon: LayoutDashboard, exact: false, show: role === "admin" },
     { to: "/app/productivity", label: "Productivity", Icon: Activity, exact: false, show: role === "admin" },
     { to: "/app/admin", label: t("nav.admin"), Icon: Shield, exact: false, show: role === "admin" },
