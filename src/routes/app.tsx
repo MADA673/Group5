@@ -53,20 +53,24 @@ function AppShell() {
     <div className="min-h-screen bg-background">
       <aside className="fixed inset-y-0 left-0 w-60 bg-sidebar text-sidebar-foreground flex flex-col p-4 border-r border-sidebar-border">
         <div className="flex items-center justify-between mb-6">
+        <div className="flex items-center justify-between mb-6">
           <Link to="/" className="flex items-center gap-2 font-display text-lg font-semibold px-2">
             <HeartPulse className="h-5 w-5 text-accent" />
             MCJ
           </Link>
-          <Button
-            variant="ghost"
-            size="sm"
-            className="text-sidebar-foreground hover:bg-sidebar-accent/50 hover:text-sidebar-accent-foreground"
-            onClick={() => { signOut(); navigate({ to: "/" }); }}
-            aria-label={t("nav.signout")}
-            title={t("nav.signout")}
-          >
-            <LogOut className="h-4 w-4" />
-          </Button>
+          <div className="flex items-center gap-1">
+            <NotificationBell />
+            <Button
+              variant="ghost"
+              size="sm"
+              className="text-sidebar-foreground hover:bg-sidebar-accent/50 hover:text-sidebar-accent-foreground"
+              onClick={() => { signOut(); navigate({ to: "/" }); }}
+              aria-label={t("nav.signout")}
+              title={t("nav.signout")}
+            >
+              <LogOut className="h-4 w-4" />
+            </Button>
+          </div>
         </div>
         <nav className="flex-1 space-y-1">
           {nav.filter((n) => n.show).map(({ to, label, Icon, exact }) => {
