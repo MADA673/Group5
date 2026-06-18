@@ -1,10 +1,19 @@
 import { createFileRoute, Outlet, Link, useNavigate, useRouterState } from "@tanstack/react-router";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useAuth } from "@/lib/auth";
 import { useT, LanguageSwitcher } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
-import { HeartPulse, Users, LayoutDashboard, LogOut, Shield, Activity, MessageSquare, ClipboardList } from "lucide-react";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { HeartPulse, Users, LayoutDashboard, LogOut, Shield, Activity, MessageSquare, ClipboardList, Eye, EyeOff, UserCircle2 } from "lucide-react";
 import { cn } from "@/lib/utils";
+
+function maskEmail(email: string) {
+  const [local, domain] = email.split("@");
+  if (!domain) return "•••";
+  const visible = local.slice(0, 1);
+  return `${visible}${"•".repeat(Math.max(local.length - 1, 2))}@${domain}`;
+}
 
 export const Route = createFileRoute("/app")({
   component: AppShell,
