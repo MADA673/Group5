@@ -92,7 +92,7 @@ function AppShell() {
                   <AvatarFallback className="bg-accent/20 text-accent text-xs font-semibold">{initials}</AvatarFallback>
                 </Avatar>
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium truncate">{t("nav.profile") ?? "Profile"}</p>
+                  <p className="text-sm font-medium truncate">Profile</p>
                   <p className="text-xs text-sidebar-foreground/60 truncate">View account</p>
                 </div>
                 <UserCircle2 className="h-4 w-4 text-sidebar-foreground/60" />
