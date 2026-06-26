@@ -25,7 +25,7 @@ interface Note {
 }
 
 function HandoverPage() {
-  const { user } = useAuth();
+  const { user, role } = useAuth();
   const notify = useServerFn(sendNotification);
   const [notes, setNotes] = useState<Note[]>([]);
   const [shift, setShift] = useState("day");
@@ -50,7 +50,21 @@ function HandoverPage() {
     }
     setNotes(rows);
   }
-  useEffect(() => { load(); }, []);
+  useEffect(() => { if (role === "nurse") load(); }, [role]);
+
+  if (role && role !== "nurse") {
+    return (
+      <div>
+        <h1 className="font-display text-3xl font-semibold text-primary flex items-center gap-2">
+          <ClipboardList className="h-6 w-6 text-accent" /> Shift handover notes
+        </h1>
+        <p className="text-muted-foreground mt-4">
+          Handover notes are for nurses only. Please check back with the nursing team.
+        </p>
+      </div>
+    );
+  }
+
 
   async function submit(e: FormEvent) {
     e.preventDefault();
