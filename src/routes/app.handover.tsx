@@ -25,7 +25,7 @@ interface Note {
 }
 
 function HandoverPage() {
-  const { user } = useAuth();
+  const { user, role } = useAuth();
   const notify = useServerFn(sendNotification);
   const [notes, setNotes] = useState<Note[]>([]);
   const [shift, setShift] = useState("day");
