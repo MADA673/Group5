@@ -12,7 +12,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "sonner";
 import { ArrowLeft, Plus } from "lucide-react";
-import { sendSms } from "@/lib/sms";
+
 import { useAuth } from "@/lib/auth";
 import { createPatientAccount, resetPatientPassword } from "@/lib/patient-accounts.functions";
 import { computeRisk } from "@/lib/risk";
@@ -159,7 +159,7 @@ function PatientProfile() {
   );
 }
 
-function AncForm({ patientId, phone, onSaved }: { patientId: string; phone: string | null; onSaved: () => void }) {
+function AncForm({ patientId, onSaved }: { patientId: string; phone: string | null; onSaved: () => void }) {
   const [open, setOpen] = useState(false);
   const [f, setF] = useState({ visit_date: new Date().toISOString().slice(0,10), weight: "", bp: "", lab_results: "", medications: "", next_visit_date: "" });
   async function save(e: React.FormEvent) {
@@ -173,7 +173,6 @@ function AncForm({ patientId, phone, onSaved }: { patientId: string; phone: stri
       next_visit_date: f.next_visit_date || null,
     });
     if (error) return toast.error(error.message);
-    if (f.next_visit_date) sendSms(phone, `Reminder: your next ANC visit is on ${f.next_visit_date}.`);
     toast.success("ANC visit saved");
     setOpen(false);
     setF({ visit_date: new Date().toISOString().slice(0,10), weight: "", bp: "", lab_results: "", medications: "", next_visit_date: "" });
