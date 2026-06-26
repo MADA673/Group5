@@ -1,49 +1,92 @@
-## Add Patient Portal
 
-Give pregnant mothers their own login so they can see their journey — appointments, trimester, lab results, health tips, and condition status.
+# Trim, refine, and extend the maternal-care system
 
-### What gets built
+Two phases. Phase 1 removes/scopes what's not needed. Phase 2 adds new value.
 
-**1. New `patient` role**
-- Extend the `app_role` enum with `patient`
-- Add `user_id` (uuid, nullable, unique) to `patients` table — links a patient record to an auth account
-- Add `condition` column to `patients` — values: `normal`, `monitor`, `critical` (set by staff on the patient profile)
-- Add a `health_tips` table seeded with tips per trimester (1, 2, 3, postnatal); admin can edit later
+---
 
-**2. Row-level security**
-- Patients can `SELECT` only their own row in `patients`, `antenatal_visits`, `deliveries`, `postnatal_visits`, `referrals` (matched via `patients.user_id = auth.uid()`)
-- Staff policies remain unchanged
-- `health_tips` readable by any authenticated user
+## Phase 1 — Remove & scope down (do first)
 
-**3. Signup & routing**
-- `/login` gets a tab toggle: **Health worker** vs **Expectant mother**
-- Mother signup creates an auth user with role `patient` (no patient clinical record yet — staff link it later, or she enters her phone and staff matches it)
-- After login, role drives redirect:
-  - `nurse` / `doctor` / `admin` → `/app`
-  - `patient` → `/patient`
+### 1. Remove Bulk SMS feature
+- Delete `src/routes/app.bulk-sms.tsx` and `src/lib/sms.ts`.
+- Remove the "Bulk SMS" link from the sidebar in `src/routes/app.tsx`.
+- Push notifications now cover patient outreach.
 
-**4. Staff side: link & set condition**
-- On the staff patient profile (`/app/patients/$id`), add a small "Account" panel: enter the mother's email/user-id to link, plus a `condition` selector (normal / monitor / critical)
+### 2. Scope handover notes to nurses only
+- Add a role gate in `src/routes/app.handover.tsx`: only `nurse` can view/create. Admins/doctors get a friendly "Nurses only" message.
+- Update sidebar in `src/routes/app.tsx` to show the Handover link only when `role === 'nurse'`.
+- RLS migration: tighten `handover_notes` policies so only users with the `nurse` role can `SELECT` / `INSERT` / `DELETE`. (Currently any staff can.)
 
-**5. New patient portal at `/patient`**
-A clean, mobile-first dashboard showing only her data:
-- Header card: name, current trimester, condition badge (green/amber/red)
-- **Next appointment** — pulled from the most recent ANC visit's `next_visit_date` with countdown
-- **My visits** — timeline of ANC + postnatal visits with weight, BP, labs, meds, notes
-- **My delivery** — if recorded
-- **Referrals** — facility + reason + status
-- **Health tips for your trimester** — filtered tips based on her current trimester (or postnatal if delivered)
-- **Critical alert banner** — if `condition = critical`, prominent red banner: "Please visit your facility as soon as possible."
+### 3. Enrich profiles (email + photo + bio)
+- Migration: add `phone`, `bio`, `avatar_url`, `email` (synced from auth) columns to `public.profiles`.
+- Create a Supabase Storage bucket `avatars` (public read, owner write) for profile pictures.
+- Update profile dialog in `src/routes/app.tsx`:
+  - Avatar upload with preview (uses the new bucket).
+  - Editable: full name, phone, bio.
+  - Email shown read-only (used so push reminders include the right contact).
+- Patient portal header shows the mother's avatar too.
+- *Note:* Push notifications already work via VAPID without email — but storing the verified email is useful so admins can fall back to email reminders later.
 
-### Technical notes
+---
 
-- Migration adds enum value + columns + `health_tips` table + RLS policies + seed data
-- New `src/routes/patient.tsx` (layout) and `src/routes/patient.index.tsx` (dashboard) — guarded by role check
-- Update `src/lib/auth.tsx` `signUp` to accept role and write into `user_roles` (override the default trigger by passing role in metadata, then upserting)
-- Update `/app` guard to bounce patients to `/patient`, and vice versa
-- Reuse existing Navy Authority design tokens — no new colors
+## Phase 2 — New features
 
-### Out of scope (for this iteration)
-- Patient editing her own clinical data (read-only)
-- Messaging the doctor
-- File uploads / scan images
+### 4. Appointments & calendar
+- New route `src/routes/app.appointments.tsx`:
+  - Month + week calendar view (using existing `@/components/ui/calendar`) of all ANC visits.
+  - Filter by nurse / village / risk.
+  - Click a day → list of appointments → quick reschedule or mark attended.
+- New "Book appointment" dialog on the patient profile (`app.patients.$id.tsx`) that writes to `antenatal_visits.scheduled_for`.
+- Patient portal: mother sees her own upcoming appointments on a mini calendar.
+
+### 5. Reports & analytics dashboard
+- New route `src/routes/app.reports.tsx` (admin + doctor):
+  - Monthly counts: new registrations, ANC visits done, deliveries, referrals, high-risk mothers.
+  - Breakdown by village and by nurse.
+  - Charts via existing `@/components/ui/chart` (Recharts).
+  - "Export CSV" button for each report (client-side CSV).
+
+### 6. Chichewa language toggle
+- Extend `src/lib/i18n.tsx` with a full Chichewa dictionary covering all UI strings (nav, forms, notifications, patient portal, errors).
+- Language toggle (EN / CH) in the header next to the bell icon; persists to `localStorage` and `profiles.preferred_language`.
+- Patient portal defaults to Chichewa for new patient accounts.
+
+### 7. Patient portal expansion
+
+**a. Message a nurse**
+- New `patient_messages` table: `id`, `patient_id`, `from_user_id`, `to_user_id` (nullable = any nurse), `body`, `read_at`, `created_at`.
+- Mother → simple thread view in patient portal.
+- Nurses → "Messages" inbox in `/app`, with unread badge in the sidebar.
+- New message triggers a push notification to the recipient.
+
+**b. Daily symptom check-in**
+- New `symptom_checkins` table: `patient_id`, `date`, `swelling`, `bleeding`, `severe_headache`, `blurred_vision`, `fever`, `reduced_movement`, `notes`, `risk_flag` (auto-computed).
+- Mother fills a short daily form in the portal.
+- If any red-flag symptom is checked, the row's `risk_flag` is set and a push notification fires to all nurses with a link to the patient profile.
+- Patient profile shows a "Recent check-ins" tab so the nurse sees the trend.
+
+**c. Educational content library**
+- Extend the existing `health_tips` table with `category` (nutrition / warning-signs / labour / breastfeeding / mental-health), `body_long` (markdown), `image_url`, `video_url`, `language` (en/ch).
+- Patient portal: "Learn" tab — browse by category, filter by trimester, search.
+- Admin route `app.content.tsx` to create/edit/delete tips (admin only).
+
+---
+
+## Technical notes
+
+- All new tables follow the GRANT → RLS → policies pattern.
+- Symptom red-flag detection runs in a `BEFORE INSERT` trigger; the push notification is fired from a server function called after insert (keeps secrets out of the DB).
+- Avatar uploads validated to ≤ 2 MB, jpg/png/webp.
+- Calendar uses the same Navy Authority design tokens — no new colors.
+- Sidebar reorders to: Dashboard · Patients · Appointments · Messages · Notifications · Reports · Handover (nurses) · Admin (admin).
+
+## Out of scope (for now)
+
+- Inventory / drug stock tracking (can be a later phase).
+- Mother-to-mother chat or group forums.
+- Voice/video messages.
+- Offline sync of new tables (existing PWA shell stays as-is).
+
+---
+
+Reply **proceed** and I'll start with Phase 1 (removals + profile upgrade) before moving on.
